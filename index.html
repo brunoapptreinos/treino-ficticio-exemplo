@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino fictício — Nomear objetos</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, sans-serif; background:#e9ddfa; color:#2b2140; }
+  main { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:24px; text-align:center; }
+  h1 { margin:0; font-size:clamp(28px,6vw,48px); }
+  .objeto { font-size:clamp(90px,22vw,180px); line-height:1; background:#fff; border-radius:32px; padding:28px 42px; box-shadow:0 10px 30px rgba(43,33,64,.18); }
+  .opcoes { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
+  button { border:0; border-radius:18px; padding:18px 28px; font-size:24px; font-weight:700; cursor:pointer; background:#7c4dff; color:#fff; }
+  button:active { transform:scale(.98); }
+  .ampliar { background:#fff; color:#5e35b1; font-size:18px; padding:12px 20px; }
+  #recado { min-height:34px; font-size:24px; font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+  <button class="ampliar" onclick="document.documentElement.requestFullscreen()">Ampliar</button>
+  <h1 id="pergunta">Qual é o nome disso?</h1>
+  <div class="objeto" id="objeto">🍽️</div>
+  <div class="opcoes" id="opcoes"></div>
+  <div id="recado"></div>
+</main>
+<script>
+const itens = [
+  { emoji:'🍽️', nome:'prato' },
+  { emoji:'🥄', nome:'colher' },
+  { emoji:'🥤', nome:'copo' }
+];
+let ordem = [], atual = 0;
+function embaralhar(lista){ return [...lista].sort(() => Math.random() - .5); }
+function comecar(){
+  ordem = embaralhar(itens); atual = 0;
+  document.getElementById('pergunta').textContent = 'Qual é o nome disso?';
+  mostrar();
+}
+function mostrar(){
+  const item = ordem[atual];
+  document.getElementById('objeto').textContent = item.emoji;
+  document.getElementById('recado').textContent = '';
+  const opcoes = document.getElementById('opcoes');
+  opcoes.innerHTML = '';
+  embaralhar(itens).forEach(opcao => {
+    const botao = document.createElement('button');
+    botao.textContent = opcao.nome;
+    botao.onclick = () => responder(opcao.nome);
+    opcoes.appendChild(botao);
+  });
+}
+function responder(nome){
+  if(nome !== ordem[atual].nome){
+    document.getElementById('recado').textContent = 'Tenta de novo';
+    return;
+  }
+  atual++;
+  if(atual >= ordem.length){
+    document.getElementById('pergunta').textContent = 'Terminou!';
+    document.getElementById('objeto').textContent = '⭐';
+    document.getElementById('recado').textContent = '';
+    const opcoes = document.getElementById('opcoes');
+    opcoes.innerHTML = '';
+    const repetir = document.createElement('button');
+    repetir.textContent = 'Repetir';
+    repetir.onclick = comecar;
+    opcoes.appendChild(repetir);
+    return;
+  }
+  mostrar();
+}
+comecar();
+</script>
+</body>
+</html>
